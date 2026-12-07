@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Biblioteca</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9eef2;--surface:#fff;--ink:#14213d;--muted:#5b6b82;--line:#cfd8e3;--accent:#0f7b86;--accent-ink:#fff;--danger:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--surface:#17233a;--ink:#e8eef7;--muted:#9fb0c8;--line:#2a3a57;--accent:#3fc1cf;--accent-ink:#06222a;--danger:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0e1626;--surface:#17233a;--ink:#e8eef7;--muted:#9fb0c8;--line:#2a3a57;--accent:#3fc1cf;--accent-ink:#06222a;--danger:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+/* auth */
+.auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.auth-art{background:var(--ink);display:flex;align-items:flex-end;padding:48px;gap:10px;overflow:hidden}
+.spine{border-radius:4px 4px 0 0;flex:1;max-width:64px}
+.auth-art .spine:nth-child(1){height:46%;background:#0f7b86}.auth-art .spine:nth-child(2){height:68%;background:#e9eef2}
+.auth-art .spine:nth-child(3){height:55%;background:#3fc1cf}.auth-art .spine:nth-child(4){height:82%;background:#8fa3c2}
+.auth-art .spine:nth-child(5){height:61%;background:#0f7b86}.auth-art .spine:nth-child(6){height:74%;background:#e9eef2}
+.auth-box{display:flex;flex-direction:column;justify-content:center;padding:48px;max-width:460px;width:100%;margin:auto}
+.auth-box h1{font-size:2.4rem;margin-bottom:6px}
+.auth-box p.sub{color:var(--muted);margin:0 0 24px}
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;font-weight:600}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+textarea{resize:vertical;min-height:84px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.full{width:100%;margin-top:20px}
+.msg{min-height:1.4em;margin-top:12px;font-size:.92rem}
+.msg.err{color:var(--danger)}.msg.ok{color:var(--accent)}
+/* app */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top h2{font-size:1.25rem}
+.who{color:var(--muted);font-size:.9rem;margin-right:8px}
+main{max-width:1000px;margin:0 auto;padding:24px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.toolbar input{flex:2;min-width:180px}.toolbar select{flex:1;min-width:140px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.book{background:var(--surface);border:1px solid var(--line);border-left:10px solid var(--c,var(--accent));border-radius:6px 12px 12px 6px;padding:16px}
+.book h3{margin:0 0 2px;font-size:1.1rem}
+.book .by{color:var(--muted);margin:0 0 10px}
+.book .meta{font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.book .notes{font-size:.9rem;margin:10px 0 0}
+.book .acts{display:flex;gap:8px;margin-top:14px}
+.book .acts .btn{padding:6px 12px;font-size:.88rem}
+.stars{color:var(--accent);letter-spacing:2px}
+.empty{text-align:center;padding:56px 16px;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:24px;width:min(520px,94vw)}
+dialog::backdrop{background:rgba(10,18,32,.55)}
+dialog h2{font-size:1.4rem;margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+@media (max-width:760px){.auth{grid-template-columns:1fr}.auth-art{display:none}.auth-box{padding:28px 20px}.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.book{transition:transform .15s}.book:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+
+<section id="auth" class="auth">
+  <div class="auth-art" aria-hidden="true"><div class="spine"></div><div class="spine"></div><div class="spine"></div><div class="spine"></div><div class="spine"></div><div class="spine"></div></div>
+  <div class="auth-box">
+    <h1>Mi Biblioteca</h1>
+    <p class="sub">Registra lo que lees y retoma donde lo dejaste.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-login" aria-selected="true">Iniciar sesión</button>
+      <button class="tab" role="tab" id="tab-reg" aria-selected="false">Crear cuenta</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div id="nameWrap" class="hidden"><label for="name">Nombre</label><input id="name" autocomplete="name"></div>
+      <label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" required>
+      <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required>
+      <div id="passWrap" class="hidden"><label for="pass2">Repetir contraseña</label><input id="pass2" type="password" autocomplete="new-password"></div>
+      <button class="btn full" id="authBtn" type="submit">Iniciar sesión</button>
+      <div id="authMsg" class="msg" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <header class="top">
+    <h2>Mi Biblioteca</h2>
+    <div><span class="who" id="who"></span><button class="btn ghost" id="logout">Cerrar sesión</button></div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Buscar por título o autor" aria-label="Buscar">
+      <select id="fEstado" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>Por leer</option><option>Leyendo</option><option>Leído</option></select>
+      <button class="btn" id="add">Agregar libro</button>
+    </div>
+    <div id="shelf" class="shelf"></div>
+  </main>
+</section>
+
+<dialog id="dlg">
+  <form id="bookForm" method="dialog" novalidate>
+    <h2 id="dlgTitle">Agregar libro</h2>
+    <label for="titulo">Título</label><input id="titulo" required>
+    <label for="autor">Autor</label><input id="autor" required>
+    <div class="row">
+      <div><label for="genero">Género</label>
+        <select id="genero"><option>Novela</option><option>Ciencia ficción</option><option>Historia</option><option>Tecnología</option><option>Autoayuda</option><option>Otro</option></select></div>
+      <div><label for="estado">Estado</label>
+        <select id="estado"><option>Por leer</option><option>Leyendo</option><option>Leído</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="paginas">Páginas</label><input id="paginas" type="number" min="1"></div>
+      <div><label for="calif">Calificación (0 a 5)</label><input id="calif" type="number" min="0" max="5" value="0"></div>
+    </div>
+    <label for="notas">Notas</label><textarea id="notas"></textarea>
+    <div id="bookMsg" class="msg err" role="alert"></div>
+    <div class="dlg-acts"><button class="btn ghost" type="button" id="cancel">Cancelar</button><button class="btn" type="submit" id="save">Guardar cambios</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const store={
+    get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+  };
+  const USERS='lib:users', SESSION='lib:session', BOOKS=e=>'lib:books:'+e;
+  let mode='login', user=null, editId=null;
+
+  async function hash(t){
+    try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+    catch(e){return btoa(unescape(encodeURIComponent(t)))}
+  }
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+  function setMode(m){
+    mode=m;const reg=m==='reg';
+    $('tab-login').setAttribute('aria-selected',!reg);$('tab-reg').setAttribute('aria-selected',reg);
+    $('nameWrap').classList.toggle('hidden',!reg);$('passWrap').classList.toggle('hidden',!reg);
+    $('authBtn').textContent=reg?'Crear cuenta':'Iniciar sesión';
+    $('pass').autocomplete=reg?'new-password':'current-password';
+    $('authMsg').textContent='';
+  }
+  $('tab-login').onclick=()=>setMode('login');$('tab-reg').onclick=()=>setMode('reg');
+
+  function msg(t,cls){const m=$('authMsg');m.textContent=t;m.className='msg '+(cls||'err')}
+
+  $('authForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=$('email').value.trim().toLowerCase(), pass=$('pass').value;
+    if(!/^\S+@\S+\.\S+$/.test(email))return msg('Escribe un correo válido.');
+    if(pass.length<6)return msg('La contraseña debe tener al menos 6 caracteres.');
+    const users=store.get(USERS,{});
+    if(mode==='reg'){
+      const name=$('name').value.trim();
+      if(!name)return msg('Escribe tu nombre.');
+      if(pass!==$('pass2').value)return msg('Las contraseñas no coinciden.');
+      if(users[email])return msg('Ese correo ya tiene una cuenta. Inicia sesión.');
+      users[email]={name,hash:await hash(pass)};
+      if(!store.set(USERS,users))return msg('No se pudo guardar la cuenta en este navegador.');
+      setMode('login');$('email').value=email;$('pass').value='';
+      return msg('Cuenta creada. Ya puedes iniciar sesión.','ok');
+    }
+    const u=users[email];
+    if(!u||u.hash!==await hash(pass))return msg('Correo o contraseña incorrectos.');
+    user={email,name:u.name};store.set(SESSION,email);enter();
+  });
+
+  function enter(){
+    $('auth').classList.add('hidden');$('app').classList.remove('hidden');
+    $('who').textContent=user.name;render();
+  }
+  $('logout').onclick=()=>{try{localStorage.removeItem(SESSION)}catch(e){}user=null;
+    $('app').classList.add('hidden');$('auth').classList.remove('hidden');$('pass').value='';setMode('login')};
+
+  const books=()=>store.get(BOOKS(user.email),[]);
+  const saveBooks=b=>store.set(BOOKS(user.email),b);
+  const colors=['#0f7b86','#14213d','#8fa3c2','#3fc1cf','#5b6b82'];
+
+  function render(){
+    const q=$('q').value.trim().toLowerCase(), f=$('fEstado').value;
+    const list=books().filter(b=>(!f||b.estado===f)&&(!q||(b.titulo+' '+b.autor).toLowerCase().includes(q)));
+    const shelf=$('shelf');
+    if(!list.length){shelf.innerHTML='<div class="empty" style="grid-column:1/-1">'+(books().length?'Ningún libro coincide con la búsqueda.':'Tu estante está vacío. Agrega tu primer libro.')+'</div>';return}
+    shelf.innerHTML=list.map((b,i)=>`<article class="book" style="--c:${colors[i%colors.length]}">
+      <h3>${esc(b.titulo)}</h3><p class="by">${esc(b.autor)}</p>
+      <div class="meta"><span>${esc(b.genero)}</span><span>${esc(b.estado)}</span>${b.paginas?`<span>${esc(b.paginas)} páginas</span>`:''}
+      ${b.calif>0?`<span class="stars" aria-label="${b.calif} de 5">${'★'.repeat(b.calif)}${'☆'.repeat(5-b.calif)}</span>`:''}</div>
+      ${b.notas?`<p class="notes">${esc(b.notas)}</p>`:''}
+      <div class="acts"><button class="btn ghost" data-e="${b.id}">Editar</button><button class="btn danger" data-d="${b.id}">Eliminar</button></div></article>`).join('');
+  }
+  $('q').oninput=render;$('fEstado').onchange=render;
+
+  const dlg=$('dlg');
+  function openForm(b){
+    editId=b?b.id:null;$('dlgTitle').textContent=b?'Editar libro':'Agregar libro';$('bookMsg').textContent='';
+    $('titulo').value=b?b.titulo:'';$('autor').value=b?b.autor:'';$('genero').value=b?b.genero:'Novela';
+    $('estado').value=b?b.estado:'Por leer';$('paginas').value=b?b.paginas:'';$('calif').value=b?b.calif:0;$('notas').value=b?b.notas:'';
+    dlg.showModal();$('titulo').focus();
+  }
+  $('add').onclick=()=>openForm();$('cancel').onclick=()=>dlg.close();
+  $('shelf').onclick=e=>{
+    const ed=e.target.dataset.e, del=e.target.dataset.d;
+    if(ed)openForm(books().find(b=>b.id===ed));
+    if(del&&window.confirm('¿Eliminar este libro?')){saveBooks(books().filter(b=>b.id!==del));render()}
+  };
+  $('bookForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const titulo=$('titulo').value.trim(), autor=$('autor').value.trim();
+    if(!titulo||!autor){$('bookMsg').textContent='El título y el autor son obligatorios.';return}
+    const calif=Math.min(5,Math.max(0,parseInt($('calif').value)||0));
+    const rec={id:editId||uid(),titulo,autor,genero:$('genero').value,estado:$('estado').value,
+      paginas:parseInt($('paginas').value)||'',calif,notas:$('notas').value.trim()};
+    const all=books();const i=all.findIndex(b=>b.id===rec.id);
+    if(i>=0)all[i]=rec;else all.unshift(rec);
+    if(!saveBooks(all)){$('bookMsg').textContent='No se pudo guardar. Revisa el almacenamiento del navegador.';return}
+    dlg.close();render();
+  });
+
+  // restaurar sesión
+  const s=store.get(SESSION,null), us=store.get(USERS,{});
+  if(s&&us[s]){user={email:s,name:us[s].name};enter()}
+})();
+</script>
+</body>
+</html>

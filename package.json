@@ -1,0 +1,20 @@
+{
+  "name": "mi-biblioteca",
+  "version": "1.0.0",
+  "description": "Laboratorio 3 - Biblioteca personal con Electron",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.univo.mibiblioteca",
+    "productName": "Mi Biblioteca",
+    "files": ["main.js", "index.html"],
+    "win": { "target": "nsis" }
+  }
+}
